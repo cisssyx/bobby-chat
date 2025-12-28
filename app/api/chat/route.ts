@@ -1,6 +1,8 @@
 import { createGroq } from '@ai-sdk/groq';
 import { streamText } from 'ai';
 import { env } from '@/lib/env';
+import { saveMessage } from '@/lib/db/messages';
+import { updateChatTitle } from '@/lib/db/chats';
 
 const groq = createGroq({
   apiKey: env.groq.apiKey,
@@ -26,10 +28,23 @@ function getTextContent(msg: {
 
 export async function POST(req: Request) {
   try {
-    const { messages, systemPrompt } = await req.json();
+    const { messages, systemPrompt, chatId } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
       return new Response('Messages are required', { status: 400 });
+    }
+
+    const lastMessage = messages[messages.length - 1];
+    if (chatId && lastMessage?.role === 'user') {
+      await saveMessage(chatId, 'user', lastMessage.content);
+
+      // Update chat title with first message (if it's the first message)
+      if (messages.length === 1) {
+        const title =
+          lastMessage.content.slice(0, 50) +
+          (lastMessage.content.length > 50 ? '...' : '');
+        await updateChatTitle(chatId, title);
+      }
     }
 
     const result = streamText({
@@ -39,6 +54,12 @@ export async function POST(req: Request) {
         role: msg.role as 'user' | 'assistant',
         content: getTextContent(msg),
       })),
+
+      onFinish: async ({ text }) => {
+        if (chatId && lastMessage?.role === 'user') {
+          await saveMessage(chatId, 'assistant', text);
+        }
+      },
     });
 
     return result.toUIMessageStreamResponse();
