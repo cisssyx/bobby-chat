@@ -9,6 +9,21 @@ const groq = createGroq({
 // Steam duration limit
 export const maxDuration = 60;
 
+function getTextContent(msg: {
+  role: string;
+  parts?: Array<{ type: string; text?: string }>;
+  content?: string;
+}): string {
+  if (msg.content) return msg.content;
+  if (msg.parts) {
+    return msg.parts
+      .filter((part) => part.type === 'text' && part.text)
+      .map((part) => part.text)
+      .join('');
+  }
+  return '';
+}
+
 export async function POST(req: Request) {
   try {
     const { messages, systemPrompt } = await req.json();
@@ -18,15 +33,15 @@ export async function POST(req: Request) {
     }
 
     const result = streamText({
-      model: groq('llama-3.1-70b-versatile'),
+      model: groq('llama-3.3-70b-versatile'),
       system: systemPrompt || 'You are a helpful assistant.',
-      messages: messages.map((msg: { role: string; content: string }) => ({
+      messages: messages.map((msg) => ({
         role: msg.role as 'user' | 'assistant',
-        content: msg.content,
+        content: getTextContent(msg),
       })),
     });
 
-    return result.toTextStreamResponse();
+    return result.toUIMessageStreamResponse();
   } catch (error) {
     console.error('Chat API Error:', error);
     return new Response(

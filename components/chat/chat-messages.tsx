@@ -5,17 +5,20 @@ import type { Character, Message } from '@/types';
 import { useEffect, useRef } from 'react';
 import { MessageBubble } from './message.bubble';
 import { EmptyState } from './empty-state';
+import { TypingIndicator } from './typing-indicator';
 
 interface ChatMessagesProps {
   messages: Message[];
   character?: Character;
   onSuggestionClick?: (suggestion: string) => void;
+  isLoading?: boolean;
 }
 
 export function ChatMessages({
   messages,
   character,
   onSuggestionClick,
+  isLoading,
 }: ChatMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -23,7 +26,7 @@ export function ChatMessages({
     if (bottomRef.current) {
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages]);
+  }, [messages, isLoading]);
 
   return (
     <ScrollArea className="flex-1 p-4">
@@ -34,12 +37,13 @@ export function ChatMessages({
             onSuggestionClick={onSuggestionClick}
           />
         ) : (
-          <>
+          <div className="space-y-4">
             {messages.map((message, index) => (
               <MessageBubble key={message.id} message={message} index={index} />
             ))}
+            {isLoading && <TypingIndicator />}
             <div ref={bottomRef} />
-          </>
+          </div>
         )}
       </div>
     </ScrollArea>
