@@ -31,7 +31,9 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Login page
-  const isPublicRoute = request.nextUrl.pathname.startsWith('/login');
+  const isPublicRoute =
+    request.nextUrl.pathname.startsWith('/login') ||
+    request.nextUrl.pathname.startsWith('/auth');
 
   // Redirect if not auth
   if (!user && !isPublicRoute) {
@@ -41,7 +43,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Redirect if auth
-  if (user && isPublicRoute) {
+  if (user && request.nextUrl.pathname === '/login') {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     return NextResponse.redirect(url);
