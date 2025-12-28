@@ -7,5 +7,5 @@ interface ChatContainerProps {
 }
 
 export function ChatContainer({ children }: ChatContainerProps) {
-  return <div className="bg-background flex h-screen flex-col">{children}</div>;
+  return <div className="flex h-full flex-col">{children}</div>;
 }

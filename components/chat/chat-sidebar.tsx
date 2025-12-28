@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { memo } from 'react';
 import { Plus, MessageSquare, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -22,7 +22,48 @@ interface ChatSidebarProps {
   className?: string;
 }
 
-export function ChatSidebar({
+const ChatItemButton = memo(function ChatItemButton({
+  chat,
+  isActive,
+  onSelect,
+  onDelete,
+}: {
+  chat: ChatItem;
+  isActive: boolean;
+  onSelect: () => void;
+  onDelete?: () => void;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className={cn(
+        'group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+        isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
+      )}
+    >
+      <MessageSquare className="h-4 w-4 shrink-0" />
+      <span className="flex-1 truncate">{chat.title}</span>
+      {onDelete && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          className={cn(
+            'opacity-0 transition-opacity group-hover:opacity-100',
+            isActive
+              ? 'text-primary-foreground/70 hover:text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}
+    </button>
+  );
+});
+
+export const ChatSidebar = memo(function ChatSidebar({
   chats,
   currentChatId,
   onNewChat,
@@ -32,8 +73,7 @@ export function ChatSidebar({
 }: ChatSidebarProps) {
   return (
     <div className={cn('bg-muted/30 flex h-full flex-col', className)}>
-      {/* Header */}
-      <div className="mt-px flex h-14 items-center justify-between border-b px-4">
+      <div className="flex h-14 items-center justify-between border-b px-4">
         <h2 className="text-lg font-semibold">Chats</h2>
         <Button size="sm" onClick={onNewChat}>
           <Plus className="mr-1 h-4 w-4" />
@@ -41,7 +81,6 @@ export function ChatSidebar({
         </Button>
       </div>
 
-      {/* Chat List */}
       <ScrollArea className="flex-1">
         <div className="space-y-1 p-2">
           {chats.length === 0 ? (
@@ -49,46 +88,21 @@ export function ChatSidebar({
               No conversations yet
             </div>
           ) : (
-            chats.map((chat, index) => (
-              <motion.div
-                key={chat.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <button
-                  onClick={() => onSelectChat(chat.id)}
-                  className={cn(
-                    'group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                    currentChatId === chat.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-accent'
-                  )}
-                >
-                  <MessageSquare className="h-4 w-4 shrink-0" />
-                  <span className="flex-1 truncate">{chat.title}</span>
-                  {onDeleteChat && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteChat(chat.id);
-                      }}
-                      className={cn(
-                        'opacity-0 transition-opacity group-hover:opacity-100',
-                        currentChatId === chat.id
-                          ? 'text-primary-foreground/70 hover:text-primary-foreground'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-                </button>
-              </motion.div>
+            chats.map((chat) => (
+              <div key={chat.id}>
+                <ChatItemButton
+                  chat={chat}
+                  isActive={currentChatId === chat.id}
+                  onSelect={() => onSelectChat(chat.id)}
+                  onDelete={
+                    onDeleteChat ? () => onDeleteChat(chat.id) : undefined
+                  }
+                />
+              </div>
             ))
           )}
         </div>
       </ScrollArea>
     </div>
   );
-}
+});

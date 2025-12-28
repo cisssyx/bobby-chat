@@ -8,16 +8,26 @@ const groq = createGroq({
   apiKey: env.groq.apiKey,
 });
 
-// Steam duration limit
+// Stream duration limit
 export const maxDuration = 60;
 
-function getTextContent(msg: {
+interface MessagePart {
+  type: string;
+  text?: string;
+}
+
+interface IncomingMessage {
   role: string;
-  parts?: Array<{ type: string; text?: string }>;
+  parts?: MessagePart[];
   content?: string;
-}): string {
-  if (msg.content) return msg.content;
-  if (msg.parts) {
+}
+
+function getTextContent(msg: IncomingMessage): string {
+  if (typeof msg.content === 'string' && msg.content.length > 0) {
+    return msg.content;
+  }
+
+  if (msg.parts && Array.isArray(msg.parts)) {
     return msg.parts
       .filter((part) => part.type === 'text' && part.text)
       .map((part) => part.text)
@@ -28,21 +38,23 @@ function getTextContent(msg: {
 
 export async function POST(req: Request) {
   try {
-    const { messages, systemPrompt, chatId } = await req.json();
+    const body = await req.json();
+    const { messages, systemPrompt, chatId } = body;
 
     if (!messages || !Array.isArray(messages)) {
       return new Response('Messages are required', { status: 400 });
     }
 
-    const lastMessage = messages[messages.length - 1];
-    if (chatId && lastMessage?.role === 'user') {
-      await saveMessage(chatId, 'user', lastMessage.content);
+    const lastMessage = messages[messages.length - 1] as IncomingMessage;
+    const lastMessageContent = getTextContent(lastMessage);
 
-      // Update chat title with first message (if it's the first message)
+    if (chatId && lastMessage?.role === 'user' && lastMessageContent) {
+      await saveMessage(chatId, 'user', lastMessageContent);
+
       if (messages.length === 1) {
         const title =
-          lastMessage.content.slice(0, 50) +
-          (lastMessage.content.length > 50 ? '...' : '');
+          lastMessageContent.slice(0, 50) +
+          (lastMessageContent.length > 50 ? '...' : '');
         await updateChatTitle(chatId, title);
       }
     }
@@ -50,7 +62,7 @@ export async function POST(req: Request) {
     const result = streamText({
       model: groq('llama-3.3-70b-versatile'),
       system: systemPrompt || 'You are a helpful assistant.',
-      messages: messages.map((msg) => ({
+      messages: messages.map((msg: IncomingMessage) => ({
         role: msg.role as 'user' | 'assistant',
         content: getTextContent(msg),
       })),
