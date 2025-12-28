@@ -34,10 +34,18 @@ const ChatItemButton = memo(function ChatItemButton({
   onDelete?: () => void;
 }) {
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
       className={cn(
-        'group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+        'group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
         isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
       )}
     >
@@ -45,6 +53,7 @@ const ChatItemButton = memo(function ChatItemButton({
       <span className="flex-1 truncate">{chat.title}</span>
       {onDelete && (
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
@@ -59,7 +68,7 @@ const ChatItemButton = memo(function ChatItemButton({
           <Trash2 className="h-4 w-4" />
         </button>
       )}
-    </button>
+    </div>
   );
 });
 
