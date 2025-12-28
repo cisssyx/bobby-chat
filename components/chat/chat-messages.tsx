@@ -3,9 +3,8 @@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Character, Message } from '@/types';
 import { useEffect, useRef } from 'react';
-import { MessageBubble } from './message.bubble';
+import { MessageBubble } from './message-bubble';
 import { EmptyState } from './empty-state';
-import { TypingIndicator } from './typing-indicator';
 
 interface ChatMessagesProps {
   messages: Message[];
@@ -21,11 +20,31 @@ export function ChatMessages({
   isLoading,
 }: ChatMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const isScrollingRef = useRef(false);
+  const pendingScrollRef = useRef(false);
 
   useEffect(() => {
-    if (bottomRef.current) {
+    const scrollToBottom = () => {
+      if (!bottomRef.current) return;
+
+      if (isScrollingRef.current) {
+        pendingScrollRef.current = true;
+        return;
+      }
+
+      isScrollingRef.current = true;
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+
+      setTimeout(() => {
+        isScrollingRef.current = false;
+        if (pendingScrollRef.current) {
+          pendingScrollRef.current = false;
+          scrollToBottom();
+        }
+      }, 200);
+    };
+
+    scrollToBottom();
   }, [messages, isLoading]);
 
   return (
@@ -38,10 +57,20 @@ export function ChatMessages({
           />
         ) : (
           <div className="space-y-4">
-            {messages.map((message, index) => (
-              <MessageBubble key={message.id} message={message} index={index} />
-            ))}
-            {isLoading && <TypingIndicator />}
+            {messages.map((message, index) => {
+              const isLastMessage = index === messages.length - 1;
+              const isStreamingMessage =
+                isLoading && isLastMessage && message.role === 'assistant';
+
+              return (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  index={index}
+                  isStreaming={isStreamingMessage}
+                />
+              );
+            })}
             <div ref={bottomRef} />
           </div>
         )}
