@@ -56,7 +56,11 @@ export default function NewChatPage() {
   return (
     <ChatContainer>
       <ChatHeader character={character} />
-      <ChatMessages messages={messages} />
+      <ChatMessages
+        messages={messages}
+        character={character}
+        onSuggestionClick={handleSend}
+      />
       <ChatInput onSend={handleSend} disabled={isLoading} />
     </ChatContainer>
   );
