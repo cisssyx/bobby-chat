@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import './globals.css';
 import { AuthProvider } from '@/components/providers/auth-provider';
+import { Toaster } from '@/components/ui/sonner';
+import { PageTransition } from '@/components/providers/page-transition';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -35,7 +37,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <PageTransition>{children}</PageTransition>
+            <Toaster />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
