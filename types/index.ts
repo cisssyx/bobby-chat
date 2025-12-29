@@ -9,6 +9,7 @@ export type User = {
 export type Character = {
   id: string;
   name: string;
+  role: string;
   description: string;
   avatar_url: string;
   system_prompt: string;

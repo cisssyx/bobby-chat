@@ -1,8 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import Image from 'next/image';
 import { Character } from '@/types';
 
 interface CharacterCardProps {
@@ -17,32 +16,50 @@ export function CharacterCard({
   index,
 }: CharacterCardProps) {
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
-      whileHover={{ scale: 1.02 }}
+      whileHover={{ scale: 1.02, y: -4 }}
       whileTap={{ scale: 0.98 }}
+      onClick={onClick}
+      className="relative w-full cursor-pointer pb-[120px]"
     >
-      <Card
-        className="hover:bg-accent cursor-pointer transition-colors"
-        onClick={onClick}
-      >
-        <CardContent className="flex items-center gap-4 p-4">
-          <Avatar className="h-14 w-14">
-            <AvatarImage src={character.avatar_url} alt={character.name} />
-            <AvatarFallback className="text-lg">
-              {character.name.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 space-y-1">
-            <h3 className="font-semibold">{character.name}</h3>
-            <p className="text-muted-foreground line-clamp-2 text-sm">
-              {character.description}
-            </p>
+      <div className="border-border relative aspect-square w-full overflow-hidden border">
+        <Image
+          src={character.avatar_url}
+          alt={character.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+        />
+      </div>
+
+      <div className="bg-background border-border absolute right-0 bottom-0 left-0 h-[120px] border-x border-b" />
+
+      <div className="bg-background absolute right-4 bottom-[30px] left-4 rounded-xl p-4 shadow-md">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="text-foreground text-base font-bold">
+              {character.name}
+            </h3>
+            <span className="text-muted-foreground text-sm">
+              {character.role}
+            </span>
           </div>
-        </CardContent>
-      </Card>
-    </motion.div>
+
+          <p className="text-foreground line-clamp-2 text-sm leading-relaxed">
+            {character.description}
+          </p>
+
+          <div className="bg-border my-1 h-px w-full" />
+
+          <div className="flex items-center gap-1.5">
+            <div className="bg-primary h-2 w-2 rounded-full" />
+            <span className="text-muted-foreground text-xs">Ready to chat</span>
+          </div>
+        </div>
+      </div>
+    </motion.article>
   );
 }

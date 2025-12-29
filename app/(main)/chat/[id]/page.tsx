@@ -2,9 +2,10 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useChat } from '@ai-sdk/react';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { getCharacterById } from '@/constants/character';
 import { ChatContainer } from '@/components/chat/chat-container';
+import { ChatHeader } from '@/components/chat/chat-header';
 import { ChatMessages } from '@/components/chat/chat-messages';
 import { ChatInput } from '@/components/chat/chat-input';
 import { Message, Character } from '@/types';
@@ -28,7 +29,8 @@ export default function ChatPage() {
   const [historicMessages, setHistoricMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load chat and messages
+  const characterRef = useRef<Character | null>(null);
+
   useEffect(() => {
     async function loadChat() {
       try {
@@ -46,6 +48,7 @@ export default function ChatPage() {
           return;
         }
 
+        characterRef.current = char;
         setCharacter(char);
         setHistoricMessages(
           messages.map((msg: ApiMessage) => ({
@@ -67,19 +70,25 @@ export default function ChatPage() {
     loadChat();
   }, [chatId, router]);
 
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: '/api/chat',
+        body: () => ({
+          systemPrompt: characterRef.current?.system_prompt,
+          chatId: chatId,
+        }),
+      }),
+    [chatId]
+  );
+
   const {
     messages: newMessages,
     status,
     sendMessage,
   } = useChat({
     id: chatId,
-    transport: new DefaultChatTransport({
-      api: '/api/chat',
-      body: {
-        systemPrompt: character?.system_prompt,
-        chatId: chatId,
-      },
-    }),
+    transport,
   });
 
   const isLoading = status === 'streaming' || status === 'submitted';
@@ -108,22 +117,22 @@ export default function ChatPage() {
     return [...historicMessages, ...formattedNewMessages];
   }, [historicMessages, newMessages, chatId, getMessageContent]);
 
-  const handleSend = async (content: string) => {
-    await sendMessage({ text: content });
-  };
+  const handleSend = useCallback(
+    (content: string) => {
+      sendMessage({ text: content });
+    },
+    [sendMessage]
+  );
 
   if (loading) {
     return (
       <ChatContainer>
-        <div className="flex h-12 items-center gap-3 border-b px-4">
-          <Skeleton className="h-8 w-8 rounded-full" />
-          <div className="space-y-1">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-3 w-16" />
-          </div>
+        <div className="bg-background flex h-[76px] shrink-0 items-center gap-2.5 border-b px-4 shadow-[0px_3px_15px_0px_#d4d4d4] md:px-10 dark:shadow-none">
+          <Skeleton className="h-12 w-12 rounded-full" />
+          <Skeleton className="h-5 w-32" />
         </div>
-        <div className="flex-1 p-4">
-          <div className="mx-auto max-w-2xl space-y-4">
+        <div className="flex-1 p-4 md:px-10">
+          <div className="mx-auto max-w-4xl space-y-4">
             <Skeleton className="h-16 w-3/4" />
             <Skeleton className="ml-auto h-12 w-1/2" />
             <Skeleton className="h-20 w-4/5" />
@@ -139,6 +148,7 @@ export default function ChatPage() {
 
   return (
     <ChatContainer>
+      <ChatHeader character={character} />
       <ChatMessages
         messages={allMessages}
         character={character}

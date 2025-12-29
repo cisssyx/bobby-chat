@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Character } from '@/types';
 
 interface ChatHeaderProps {
@@ -13,26 +13,34 @@ interface ChatHeaderProps {
 export function ChatHeader({ character }: ChatHeaderProps) {
   const router = useRouter();
 
+  const handleBack = () => {
+    router.push('/chats');
+  };
+
   return (
-    <div className="flex h-12 items-center gap-3 border-b px-4">
+    <header className="chat-area-header bg-background z-10 flex h-[76px] shrink-0 items-center gap-2.5 border-b px-4 shadow-[0px_3px_15px_0px_#d4d4d4] md:px-10 dark:shadow-none">
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => router.push('/')}
-        className="h-8 w-8"
+        onClick={handleBack}
+        className="h-9 w-9 shrink-0 md:hidden"
       >
         <ArrowLeft className="h-4 w-4" />
       </Button>
-      <Avatar className="h-8 w-8">
-        <AvatarImage src={character.avatar_url} alt={character.name} />
-        <AvatarFallback>
-          {character.name.slice(0, 2).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <div>
-        <h1 className="text-sm font-semibold">{character.name}</h1>
-        <p className="text-muted-foreground text-xs">Online</p>
+
+      <div className="flex items-center gap-2.5">
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
+          <Image
+            src={character.avatar_url}
+            alt={character.name}
+            fill
+            className="object-cover"
+          />
+        </div>
+        <span className="text-foreground text-base font-bold">
+          {character.name}
+        </span>
       </div>
-    </div>
+    </header>
   );
 }

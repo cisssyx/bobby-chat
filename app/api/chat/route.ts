@@ -1,7 +1,7 @@
 import { createGroq } from '@ai-sdk/groq';
 import { streamText } from 'ai';
 import { env } from '@/lib/env';
-import { saveMessage } from '@/lib/db/messages';
+import { saveMessage, getChatMessages } from '@/lib/db/messages';
 import { updateChatTitle } from '@/lib/db/chats';
 
 const groq = createGroq({
@@ -20,6 +20,14 @@ interface IncomingMessage {
   role: string;
   parts?: MessagePart[];
   content?: string;
+}
+
+interface DbMessage {
+  id: string;
+  chat_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
 }
 
 function getTextContent(msg: IncomingMessage): string {
@@ -48,10 +56,20 @@ export async function POST(req: Request) {
     const lastMessage = messages[messages.length - 1] as IncomingMessage;
     const lastMessageContent = getTextContent(lastMessage);
 
+    let historicalMessages: { role: 'user' | 'assistant'; content: string }[] =
+      [];
+    if (chatId) {
+      const dbMessages = (await getChatMessages(chatId)) as DbMessage[];
+      historicalMessages = dbMessages.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+      }));
+    }
+
     if (chatId && lastMessage?.role === 'user' && lastMessageContent) {
       await saveMessage(chatId, 'user', lastMessageContent);
 
-      if (messages.length === 1) {
+      if (historicalMessages.length === 0 && messages.length === 1) {
         const title =
           lastMessageContent.slice(0, 50) +
           (lastMessageContent.length > 50 ? '...' : '');
@@ -59,13 +77,17 @@ export async function POST(req: Request) {
       }
     }
 
+    const incomingMessages = messages.map((msg: IncomingMessage) => ({
+      role: msg.role as 'user' | 'assistant',
+      content: getTextContent(msg),
+    }));
+
+    const allMessages = [...historicalMessages, ...incomingMessages];
+
     const result = streamText({
       model: groq('llama-3.3-70b-versatile'),
       system: systemPrompt || 'You are a helpful assistant.',
-      messages: messages.map((msg: IncomingMessage) => ({
-        role: msg.role as 'user' | 'assistant',
-        content: getTextContent(msg),
-      })),
+      messages: allMessages,
 
       onFinish: async ({ text }) => {
         if (chatId && lastMessage?.role === 'user') {

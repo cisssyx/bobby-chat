@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
 import { Send } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
@@ -42,39 +41,41 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   };
 
   return (
-    <div className="bg-background border-t p-4">
-      <form onSubmit={handleSubmit} className="mx-auto max-w-2xl">
-        <div className="relative flex items-end gap-2">
-          <textarea
-            ref={textAreaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={disabled}
-            placeholder="Type a message..."
-            rows={1}
-            className={cn(
-              'bg-background flex-1 resize-none rounded-2xl border px-4 py-[13px] pr-12',
-              'focus:ring-primary focus:ring-2 focus:outline-none',
-              'max-h-[200px] text-base leading-[22px]',
-              'placeholder:text-muted-foreground',
-              disabled && 'cursor-not-allowed opacity-50'
-            )}
-            style={{ height: '48px' }}
-          />
-          <Button
+    <div className="bg-[var(--chat-bg)] px-4 py-3 md:px-6 md:py-4">
+      <form onSubmit={handleSubmit} className="mx-auto max-w-4xl">
+        <div className="flex items-end gap-4">
+          <div className="relative flex-1">
+            <textarea
+              ref={textAreaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={disabled}
+              placeholder="Type a message..."
+              rows={1}
+              className={cn(
+                'w-full resize-none rounded-full px-6 py-3',
+                'bg-[var(--chat-input-bg)] text-white placeholder:text-gray-400',
+                'focus:ring-primary focus:ring-2 focus:outline-none',
+                'max-h-[200px] text-[15px] leading-[22px]',
+                'shadow-sm',
+                disabled && 'cursor-not-allowed opacity-50'
+              )}
+              style={{ height: '48px' }}
+            />
+          </div>
+          <button
             type="submit"
-            size="icon"
             disabled={!input.trim() || disabled}
-            className="absolute right-2 bottom-2 h-8 w-8 rounded-full"
+            className={cn(
+              'bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors',
+              'hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50'
+            )}
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-5 w-5 text-white" />
             <span className="sr-only">Send message</span>
-          </Button>
+          </button>
         </div>
-        <p className="text-muted-foreground mt-2 text-center text-xs">
-          Press Enter to send, Shift+Enter for new line
-        </p>
       </form>
     </div>
   );

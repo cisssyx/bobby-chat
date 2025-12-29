@@ -43,18 +43,18 @@ const SUGGESTIONS: Record<string, string[]> = {
 };
 
 const ICONS: Record<string, React.ReactNode> = {
-  bobby: <Sparkles className="h-5 w-5" />,
-  'grumpy-cat': <MessageSquarePlus className="h-5 w-5" />,
-  'code-guru': <Code className="h-5 w-5" />,
-  'creative-muse': <Palette className="h-5 w-5" />,
+  bobby: <Sparkles className="h-8 w-8" />,
+  'grumpy-cat': <MessageSquarePlus className="h-8 w-8" />,
+  'code-guru': <Code className="h-8 w-8" />,
+  'creative-muse': <Palette className="h-8 w-8" />,
 };
 
 export function EmptyState({ character, onSuggestionClick }: EmptyStateProps) {
   const suggestions = SUGGESTIONS[character.id] || SUGGESTIONS.bobby;
-  const icon = ICONS[character.id] || <Lightbulb className="h-5 w-5" />;
+  const icon = ICONS[character.id] || <Lightbulb className="h-8 w-8" />;
 
   return (
-    <div className="flex h-full flex-col items-center justify-center p-6">
+    <div className="flex h-full flex-col items-center justify-center px-4 py-12">
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -76,7 +76,7 @@ export function EmptyState({ character, onSuggestionClick }: EmptyStateProps) {
         transition={{ delay: 0.2 }}
         className="mb-8 text-center"
       >
-        <h2 className="mb-2 text-xl font-semibold">
+        <h2 className="text-foreground mb-2 text-xl font-bold">
           Start chatting with {character.name}
         </h2>
         <p className="text-muted-foreground max-w-md text-sm">
@@ -88,9 +88,9 @@ export function EmptyState({ character, onSuggestionClick }: EmptyStateProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="w-full max-w-md space-y-2"
+        className="w-full max-w-md space-y-3"
       >
-        <p className="text-muted-foreground mb-3 text-center text-xs font-medium tracking-wide uppercase">
+        <p className="text-muted-foreground mb-4 text-center text-xs font-medium tracking-wide uppercase">
           Try asking
         </p>
         {suggestions?.map((suggestion, index) => (
@@ -104,8 +104,8 @@ export function EmptyState({ character, onSuggestionClick }: EmptyStateProps) {
             onClick={() => onSuggestionClick(suggestion)}
             className="bg-card hover:bg-accent flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm transition-colors"
           >
-            <Lightbulb className="text-muted-foreground h-4 w-4 shrink-0" />
-            <span>{suggestion}</span>
+            <Lightbulb className="text-primary h-4 w-4 shrink-0" />
+            <span className="text-foreground">{suggestion}</span>
           </motion.button>
         ))}
       </motion.div>
